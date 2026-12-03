@@ -174,6 +174,40 @@ function flashButtonLabel(button, text) {
   }, 1400);
 }
 
+// Dibuka lewat http://<IP>, navigator.clipboard tidak tersedia (bukan secure context). Jalan
+// keluarnya: tampilkan gambar di elemen contenteditable di luar layar, pilih, lalu execCommand("copy").
+async function copyImageViaSelection(blob) {
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  const holder = document.createElement("div");
+  holder.contentEditable = "true";
+  holder.style.cssText = "position:fixed;left:-99999px;top:0;opacity:0;";
+  const img = document.createElement("img");
+  holder.appendChild(img);
+  document.body.appendChild(holder);
+  try {
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error("Gambar gagal dimuat"));
+      img.src = dataUrl;
+    });
+    holder.focus();
+    const range = document.createRange();
+    range.selectNode(img);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    if (!document.execCommand("copy")) throw new Error("execCommand copy ditolak browser");
+  } finally {
+    window.getSelection().removeAllRanges();
+    holder.remove();
+  }
+}
+
 // Menyalin gambar grafik ke clipboard supaya bisa langsung ditempel ke chat atau dokumen laporan,
 // tanpa lewat berkas. Clipboard gambar butuh izin browser, jadi kegagalannya dilaporkan di tombol.
 export async function copyChartImage(panel, button) {
@@ -182,11 +216,17 @@ export async function copyChartImage(panel, button) {
   if (!chart) return;
 
   try {
-    // Blob-nya diserahkan sebagai Promise: menyusun gambar butuh waktu, dan clipboard.write harus
-    // dipanggil selagi klik user masih dianggap aktif oleh browser.
-    await navigator.clipboard.write([new ClipboardItem({ "image/png": composeChartImage(panel, chart) })]);
+    if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+      // Blob-nya diserahkan sebagai Promise: menyusun gambar butuh waktu, dan clipboard.write harus
+      // dipanggil selagi klik user masih dianggap aktif oleh browser.
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": composeChartImage(panel, chart) })]);
+    } else {
+      await copyImageViaSelection(await composeChartImage(panel, chart));
+    }
     flashButtonLabel(button, "Copied!");
-  } catch {
+  } catch (error) {
+    console.error("Copy grafik gagal:", error, { secureContext: window.isSecureContext, hasClipboard: !!navigator.clipboard, hasClipboardItem: typeof ClipboardItem });
+    button.title = `Gagal: ${error?.name}: ${error?.message}`;
     flashButtonLabel(button, "Gagal");
   }
 }
