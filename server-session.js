@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { deleteCache, listCaches, sendJson } from "./server-api.js";
+import { deleteCache, listCaches, loadSessionMetadata, sendJson } from "./server-api.js";
 
 // Profile cuma label pemakai (bukan autentikasi): cookie bisa dipalsukan, dan "admin" tidak
 // pakai password. Cukup untuk alat internal; upgrade ke login sungguhan kalau server dibuka ke jaringan.
@@ -91,6 +91,14 @@ export async function handleSessionApi(req, res, url) {
     if (profile !== "admin") { sendJson(res, 403, { error: "Hanya admin yang boleh mengelola cache." }); return true; }
     if (method === "GET" && path === "/api/admin/caches") {
       sendJson(res, 200, { caches: await listCaches() });
+    } else if (method === "GET") {
+      try {
+        const key = path.slice("/api/admin/caches/".length);
+        const metadata = await loadSessionMetadata(key, "admin");
+        sendJson(res, 200, { session: key, result: metadata.result, cache: { rowCount: metadata.rowCount } });
+      } catch (error) {
+        sendJson(res, 404, { error: error instanceof Error ? error.message : String(error) });
+      }
     } else if (method === "DELETE" && path !== "/api/admin/caches") {
       try {
         await deleteCache(path.slice("/api/admin/caches/".length));

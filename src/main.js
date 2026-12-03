@@ -519,9 +519,9 @@ async function resetGroupFilter() {
   await withRenderOverlay("Resetting group filter", renderActivePage);
 }
 
-async function loadResult(file) {
-  const resultPath = file ? "" : els.resultPath.value.trim();
-  if (!file && !resultPath) {
+async function loadResult(file, cacheKey) {
+  const resultPath = file || cacheKey ? "" : els.resultPath.value.trim();
+  if (!file && !cacheKey && !resultPath) {
     setStatus("Isi path hasil LoadRunner dulu, lalu klik Load Result.", true);
     return;
   }
@@ -541,10 +541,12 @@ async function loadResult(file) {
     const token = encodeURIComponent(progressToken);
     const response = file
       ? await fetch(`/api/upload?name=${encodeURIComponent(file.name)}&progress=${token}`, { method: "POST", body: file })
-      : await fetch(`/api/load?path=${encodeURIComponent(resultPath)}&progress=${token}`);
+      : cacheKey
+        ? await fetch(`/api/admin/caches/${cacheKey}`)
+        : await fetch(`/api/load?path=${encodeURIComponent(resultPath)}&progress=${token}`);
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "Load failed");
-    if (!file) localStorage.setItem("loadrunnerLastPath", resultPath);
+    if (!file && !cacheKey) localStorage.setItem("loadrunnerLastPath", resultPath);
     state.data = payload;
     const duration = payload.result.scenario.durationSeconds || 300;
     els.startTime.value = "00:00:00";
@@ -656,6 +658,7 @@ function syncToolbarHeight() {
 // ── Wiring shell ──────────────────────────────────────────────────────────────────────────────────
 
 els.loadBtn.addEventListener("click", () => loadResult());
+window.addEventListener("open-cache", (e) => loadResult(null, e.detail));
 els.uploadBtn.addEventListener("click", () => els.zipInput.click());
 els.zipInput.addEventListener("change", () => {
   const [file] = els.zipInput.files;
