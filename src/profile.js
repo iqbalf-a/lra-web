@@ -46,7 +46,7 @@ async function render(admin, done, prefetched) {
             <div class="flex items-center justify-between ${CARD} px-3 py-1.5 cursor-default">
               <span class="text-[12.5px]" ${MONO}>${esc(p)}</span>
               <button data-del="${esc(p)}" class="text-[11px] text-(--chart-text) hover:text-(--danger) cursor-pointer">Hapus</button>
-            </div>`).join("") || `<p class="text-center text-[12px] text-(--chart-text)">Belum ada profile.</p>`}</div>
+            </div>`).join("") || `<p class="text-center text-[12px] text-(--chart-text)">Belum ada profile. Tambahkan lewat form di bawah.</p>`}</div>
           <div class="flex gap-2">
             <input data-new placeholder="nama profile baru" spellcheck="false" class="${INPUT}">
             <button data-add class="h-8 px-3 ${CARD} text-[12px] font-medium">Tambah</button>
@@ -187,6 +187,9 @@ export function showProfilePicker() {
   if (!overlay) {
     overlay = document.createElement("div");
     overlay.className = "fixed inset-0 z-300 overflow-y-auto bg-(--surface) text-(--text)";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Pilih profile");
     document.body.appendChild(overlay);
   }
   overlay.hidden = false;

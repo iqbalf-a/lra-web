@@ -84,6 +84,12 @@ body {
   font-family: var(--font-display);
 }
 
+/* ── Global keyboard focus ring ── */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+
 /* ── Grid layout ── */
 .wide { grid-column: 1 / -1; }
 .chart-panel { grid-column: auto; }

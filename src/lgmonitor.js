@@ -85,7 +85,7 @@ function renderMetricTable(target, metric, rows, tableKey) {
     return;
   }
   if (!rows.length) {
-    target.innerHTML = `<tr><td colspan="3" class="px-3.5 py-3 text-left muted">Tidak ada data Load Generator di rentang waktu ini.</td></tr>`;
+    target.innerHTML = `<tr><td colspan="3" class="px-3.5 py-3 text-left muted">Tidak ada data Load Generator di rentang waktu ini. Coba perlebar rentang waktu di toolbar.</td></tr>`;
     return;
   }
   target.innerHTML = sortRows(rows, state.sort[tableKey]).map((row) => `
@@ -103,7 +103,7 @@ function renderHealthTable(target, rows) {
     return;
   }
   if (!rows.length) {
-    target.innerHTML = `<tr><td colspan="8" class="px-3.5 py-3 text-left muted">Tidak ada data Load Generator di rentang waktu ini.</td></tr>`;
+    target.innerHTML = `<tr><td colspan="8" class="px-3.5 py-3 text-left muted">Tidak ada data Load Generator di rentang waktu ini. Coba perlebar rentang waktu di toolbar.</td></tr>`;
     return;
   }
   target.innerHTML = sortRows(rows, state.sort.lgHealth).map((row) => `

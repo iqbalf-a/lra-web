@@ -359,7 +359,7 @@ function renderRtTable(ctx, spec) {
   const tbody = outlet.querySelector(`#${spec.body}`);
   tbody.innerHTML = allRows.length
     ? renderTransactionRows(sortRows(allRows, state.sort[spec.tableKey]), tbody)
-    : `<tr><td colspan="13" class="px-3.5 py-3 text-left muted">${query ? `Tidak ada transaksi yang cocok dengan "${query}".` : "Belum ada data response time di rentang ini."}</td></tr>`;
+    : `<tr><td colspan="13" class="px-3.5 py-3 text-left muted">${query ? `Tidak ada transaksi yang cocok dengan "${query}".` : "Belum ada data response time di rentang ini. Load result atau perlebar rentang waktu."}</td></tr>`;
 
   const btn = outlet.querySelector(`#${spec.btn}`);
   btn.hidden = allRows.length === 0;
